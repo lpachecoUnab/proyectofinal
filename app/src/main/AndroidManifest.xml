@@ -7,7 +7,15 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- Permiso de Internet: sin él, cualquier llamada a la API falla.
+         Es un permiso "normal": Android lo concede al instalar, no se le pregunta al usuario. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- usesCleartextTraffic="true": permite llamadas por http (sin cifrar).
+         Android las bloquea por defecto, pero la API de desarrollo (http://192.168.1.21:8000) no usa https.
+         SOLO para desarrollo: cuando la API tenga https, se debe quitar. -->
     <application
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

@@ -4,28 +4,44 @@ package co.edu.unab.proyecto_final.ui.componentes
 // Reciben datos y funciones por parámetro, así se pueden usar en varias pantallas
 // y no dependen de ningún ViewModel.
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import co.edu.unab.proyecto_final.logica.ClaseAsistencia
 import co.edu.unab.proyecto_final.logica.Curso
+import co.edu.unab.proyecto_final.ui.theme.NaranjaOscuro
+import co.edu.unab.proyecto_final.ui.theme.NaranjaUnab
+import co.edu.unab.proyecto_final.ui.theme.TextoSobreNaranja
 
 // Campo de texto sin estado (Stateless).
 // No guarda lo que se escribe: muestra 'valor' y avisa cada cambio con 'onValorChange'
@@ -45,6 +61,15 @@ fun CampoTexto(
         label = { Text(text = etiqueta) },
         singleLine = true,
         visualTransformation = if (esContrasena) PasswordVisualTransformation() else VisualTransformation.None,
+        // Colores de la UNAB: borde naranja del logo cuando el campo está quieto;
+        // al tocarlo (foco), borde, etiqueta y cursor pasan al naranja oscuro
+        // para que la etiqueta se lea bien sobre el fondo blanco.
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = NaranjaUnab,
+            focusedBorderColor = NaranjaOscuro,
+            focusedLabelColor = NaranjaOscuro,
+            cursorColor = NaranjaOscuro
+        ),
         modifier = modifier.fillMaxWidth()
     )
 }
@@ -58,6 +83,12 @@ fun BotonIngresar(
 ) {
     Button(
         onClick = onIngresar,
+        // Fondo con el naranja del logo y texto oscuro encima:
+        // el blanco sobre este naranja tan claro casi no se leería.
+        colors = ButtonDefaults.buttonColors(
+            containerColor = NaranjaUnab,
+            contentColor = TextoSobreNaranja
+        ),
         modifier = modifier.fillMaxWidth()
     ) {
         Text(text = "Ingresar")
@@ -131,6 +162,74 @@ fun TarjetaPaso(
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onClick, enabled = habilitado) {
                 Text(text = textoBoton)
+            }
+        }
+    }
+}
+
+// Selector de día sin estado: una fila de chips (Lun, Mar, Mié...).
+// Marca el chip de 'seleccionado' y avisa con 'onSeleccionar' cuando se toca otro.
+// horizontalScroll: si la pantalla es angosta, la fila se desliza en vez de cortarse.
+@Composable
+fun SelectorDia(
+    dias: List<String>,
+    seleccionado: String,
+    onSeleccionar: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        dias.forEach { dia ->
+            FilterChip(
+                selected = dia == seleccionado,
+                onClick = { onSeleccionar(dia) },
+                // take(3): muestra "Lun", "Mar", "Mié"... para que quepan todos.
+                label = { Text(text = dia.take(3)) }
+            )
+        }
+    }
+}
+
+// Color verde fijo para "marcó asistencia": Material 3 no trae un color de "éxito".
+private val VerdeMarcada = Color(0xFF2E7D32)
+
+// Tarjeta sin estado con una clase del día y si el profesor marcó asistencia.
+// Icono y texto cambian según 'marcoAsistencia': ✔ verde con la hora, o ✖ rojo "Sin marcar".
+@Composable
+fun TarjetaClaseAsistencia(
+    clase: ClaseAsistencia,
+    modifier: Modifier = Modifier
+) {
+    val colorEstado = if (clase.marcoAsistencia) VerdeMarcada else MaterialTheme.colorScheme.error
+
+    Card(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (clase.marcoAsistencia) Icons.Filled.CheckCircle else Icons.Filled.Close,
+                contentDescription = if (clase.marcoAsistencia) "Marcó asistencia" else "No marcó asistencia",
+                tint = colorEstado
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = clase.asignatura,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "${clase.profesor} · ${clase.horaInicio} – ${clase.horaFin}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = if (clase.marcoAsistencia) "Marcó a las ${clase.horaMarcada}" else "Sin marcar",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorEstado
+                )
             }
         }
     }

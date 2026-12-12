@@ -9,6 +9,12 @@ activityCompose = "1.13.0"
 kotlin = "2.2.10"
 composeBom = "2026.02.01"
 playServicesCodeScanner = "16.1.0"
+# Red: Retrofit hace las llamadas HTTP y kotlinx.serialization convierte JSON <-> data class.
+# Mismas versiones que MarsPhotosApp, probadas con Kotlin 2.2.10.
+retrofit = "2.11.0"
+kotlinxSerializationJson = "1.7.3"
+# OkHttp: el cliente HTTP que Retrofit usa por dentro. Misma versión que MarsPhotosApp.
+okhttp = "4.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -29,8 +35,19 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 # Google Code Scanner: abre su propia pantalla para leer el QR y devuelve el texto (no pide permiso de cámara).
 play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "playServicesCodeScanner" }
+# Retrofit: define cada endpoint de la API como una función de una interfaz (incluye OkHttp).
+retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
+# Convertidor: le dice a Retrofit que use kotlinx.serialization para leer y escribir JSON.
+retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", name = "converter-kotlinx-serialization", version.ref = "retrofit" }
+# OkHttp: Retrofit lo trae, pero solo para ejecutarse; se declara para poder usar
+# sus clases (MediaType) en nuestro código, por ejemplo en ApiCliente.
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+# Librería que lee el JSON y lo convierte en objetos @Serializable.
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+# Plugin del compilador que genera el código para @Serializable. Debe tener la misma versión que Kotlin.
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 

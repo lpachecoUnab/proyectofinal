@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Genera el código que convierte las data class @Serializable a JSON y viceversa.
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -52,6 +54,13 @@ dependencies {
     // Librería que proporciona integración entre Jetpack Compose y ViewModel (permite usar la función viewModel()).
     // Se declara igual que en StateJetPackCompose: escrita directamente, sin pasar por libs.versions.toml.
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    // Red: Retrofit llama a la API (login) y el convertidor lee la respuesta JSON
+    // como data class gracias a kotlinx.serialization.
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.kotlinx.serialization.json)
+    // OkHttp declarado aparte para que el compilador vea MediaType (lo usa ApiCliente).
+    implementation(libs.okhttp)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
