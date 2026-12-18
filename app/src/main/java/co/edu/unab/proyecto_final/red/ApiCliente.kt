@@ -13,7 +13,7 @@ object ApiCliente {
     // - Celular real: IP del PC (el servidor debe arrancar con --host 0.0.0.0).
     // - Emulador: cambiar por "http://10.0.2.2:8000/api/v1/".
     // La barra final "/" es obligatoria: Retrofit le pega "auth/login" detrás.
-    private const val BASE_URL = "http://192.168.1.21:8000/api/v1/"
+    private const val BASE_URL = "http://192.168.1.15:8000/api/v1/"
 
     // Configuración del lector de JSON.
     // ignoreUnknownKeys = true: si la API agrega campos nuevos (por ejemplo "meta"),
@@ -30,4 +30,10 @@ object ApiCliente {
     // Implementación de AuthApi generada por Retrofit.
     // 'by lazy': se crea la primera vez que se usa, no al abrir la app.
     val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
+
+    // Implementación de ClasesApi (clases del docente), con el mismo Retrofit.
+    val clasesApi: ClasesApi by lazy { retrofit.create(ClasesApi::class.java) }
+
+    // Implementación de AsistenciaApi (registrar asistencia), con el mismo Retrofit.
+    val asistenciaApi: AsistenciaApi by lazy { retrofit.create(AsistenciaApi::class.java) }
 }

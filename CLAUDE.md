@@ -26,7 +26,9 @@
   `AuthApi.kt` (endpoints) y `ApiCliente.kt` (único Retrofit + `Json { ignoreUnknownKeys = true }`).
   Los ViewModels llaman a la API dentro de `viewModelScope.launch`; las pantallas nunca la llaman.
 - Navegación sin `navigation-compose`: `ui/AppNavegacion` muestra la pantalla según
-  `NavegacionViewModel` (enum `Pantalla`: LOGIN → CURSOS → ASISTENCIA). Las pantallas reciben lambdas.
+  `NavegacionViewModel` (enum `Pantalla`: LOGIN → CURSOS → ASISTENCIA / HISTORIAL). Las pantallas
+  reciben lambdas. A HISTORIAL ("Mis asistencias") se llega con el icono `DateRange` de la barra de
+  `CursosScreen` o con "Ver mis asistencias" tras registrar; "atrás" vuelve a CURSOS.
 - `ui/AdminScreen` (clases del día y si cada profesor marcó) aún NO está en la navegación:
   cómo se llega se definirá después; se revisa con su `@Preview`. Usa datos fijos de
   `logica/ClasesAdmin.kt`, no ve las asistencias marcadas en `AsistenciaScreen`.
@@ -43,14 +45,33 @@
 - La API limita 10 peticiones/min por IP en `/auth` y bloquea al usuario tras 5 fallos seguidos.
 - Login: `LoginViewModel` guarda los tokens en memoria (`token`, se pierden al cerrar la app) y pone
   `ingresoExitoso = true`; `LoginScreen` navega con `LaunchedEffect` y avisa `onNavegacionRealizada()`.
-- Pendiente: guardar el token de forma persistente, enviarlo como `Authorization: Bearer ...`
-  y renovarlo con el refresh token cuando venza (`expires_in` = 900 s).
+- Al ingresar, `LoginViewModel` también llama a `Sesion.guardar(...)` (`red/Sesion.kt`, `object` en
+  memoria). Otros ViewModels leen `Sesion.cabeceraAutorizacion` ("Bearer <access_token>").
+- `GET my-teaching-classes` (`red/ClasesApi.kt`, token por `@Header("Authorization")`) →
+  `List<ClaseDocente>`. `CursosViewModel` lo llama en `init` y lo convierte a `Curso` con
+  `logica/Cursos.kt` (`horaCorta` "09:00:00"→"09:00", `diaLegible` "SABADO"→"Sábado").
+  Un 401 muestra "Tu sesión venció" (no vuelve solo al login).
+- Pendiente: guardar el token de forma persistente, renovarlo con el refresh token cuando venza
+  (`expires_in` = 900 s), quizá con un interceptor de OkHttp, y volver al login ante un 401.
 
 ## Asistencia por QR
-- Formato del QR (JSON): `{"v":1,"unidad_de_desarrollo":"PUERTO ESCONDIDO","cod_unidad_de_desarrollo":"0018","sede":"SABALITO"}`.
-- `cod_unidad_de_desarrollo` es `String` (conserva ceros) y es la clave para buscar coordenadas.
-- Pendiente en `logica/`: leer y validar el JSON, catálogo de unidades con coordenadas y radio,
-  distancia GPS ↔ unidad y curso actual por día/hora.
+- El QR contiene SOLO el código de la unidad de desarrollo, p. ej. `0001` (Montería).
+  `logica/Asistencia.kt` → `codigoUnidadDesdeQr` (solo dígitos, `String` para conservar ceros).
+  Reemplaza el formato JSON anterior.
+- Flujo en `AsistenciaScreen`: al ABRIR la pantalla se pide el GPS (`LaunchedEffect(Unit)`) y se
+  muestra el mapa OpenStreetMap (`ui/componentes/MapaUbicacion.kt`, osmdroid en `AndroidView`);
+  antes de tener ubicación se ve un recuadro gris de 250 dp. El QR es independiente: solo llena el código.
+  Si el QR no es válido, el error muestra el texto leído. Luego → Registrar.
+- osmdroid guarda su caché en `cacheDir/osmdroid` (no en `/sdcard/osmdroid`, que Android 10+ no deja escribir).
+- `POST attendances` (plural; `red/AsistenciaApi.kt`, Bearer + `@Body` JSON `AsistenciaPeticion`):
+  `{"unit_code":"0001","latitude":8.789333,"longitude":-75.858187,"accuracy":12}`.
+  `accuracy` se envía redondeado a entero. De la respuesta solo se usa `message` (`data` como `JsonElement`).
+- `GET attendances/me` (`AsistenciaApi.misAsistencias`, Bearer) → `List<RegistroAsistencia>`
+  (unit_code/name, clock_in ISO sin zona, accuracy, distance_m, in_range) + `meta {total, limit, offset}`
+  (campo opcional `meta` en `ApiRespuesta`). La API devuelve 10 por defecto: se muestra "Mostrando X de Y".
+  `HistorialViewModel.cargar()` se llama con `LaunchedEffect(Unit)` cada vez que se abre `HistorialScreen`.
+  `logica/HistorialAsistencia.kt` formatea fecha ("Mié 16/12/2026 · 10:59") y distancia ("230 m", "1,2 km").
+- Pendiente: curso actual por día/hora y "Cargar más" (paginación con `offset`) en Mis asistencias.
 
 ## Datos del proyecto
 <!-- Versiones clave para no proponer APIs incompatibles. -->
@@ -62,7 +83,9 @@
   `play-services-code-scanner:16.1.0`, `retrofit` y `converter-kotlinx-serialization` 2.11.0,
   `kotlinx-serialization-json:1.7.3` y `okhttp:4.12.0` (declarado aparte porque Retrofit no lo expone
   al compilar y `ApiCliente` usa `MediaType`). Plugin `kotlin.plugin.serialization` (versión de Kotlin).
-- Permisos en el manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` e `INTERNET`;
+  `osmdroid-android:6.1.20` (mapa OpenStreetMap, sin clave de API).
+- Permisos en el manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `INTERNET` y
+  `ACCESS_NETWORK_STATE` (osmdroid);
   además `android:usesCleartextTraffic="true"` (API en `http`, solo para desarrollo).
 - Compilar desde la terminal: Java no está en el PATH; usar el JDK de Android Studio
   (`$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"`).

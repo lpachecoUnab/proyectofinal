@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import co.edu.unab.proyecto_final.logica.AsistenciaMostrada
 import co.edu.unab.proyecto_final.logica.ClaseAsistencia
 import co.edu.unab.proyecto_final.logica.Curso
 import co.edu.unab.proyecto_final.ui.theme.NaranjaOscuro
@@ -227,6 +229,46 @@ fun TarjetaClaseAsistencia(
                 )
                 Text(
                     text = if (clase.marcoAsistencia) "Marcó a las ${clase.horaMarcada}" else "Sin marcar",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorEstado
+                )
+            }
+        }
+    }
+}
+
+// Tarjeta sin estado con una asistencia ya registrada (pantalla "Mis asistencias").
+// Icono y color según 'dentroDeRango': ✔ verde "Dentro del rango" o ⚠ rojo "Fuera de rango".
+// La distancia a la unidad se agrega si la API la envió.
+@Composable
+fun TarjetaRegistroAsistencia(
+    asistencia: AsistenciaMostrada,
+    modifier: Modifier = Modifier
+) {
+    val colorEstado = if (asistencia.dentroDeRango) VerdeMarcada else MaterialTheme.colorScheme.error
+    val textoEstado = if (asistencia.dentroDeRango) "Dentro del rango" else "Fuera de rango"
+
+    Card(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (asistencia.dentroDeRango) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                contentDescription = textoEstado,
+                tint = colorEstado
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = asistencia.unidad,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(text = asistencia.fechaHora, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    // Ejemplo: "Fuera de rango · a 230 m"
+                    text = textoEstado + (asistencia.distancia?.let { " · a $it" } ?: ""),
                     style = MaterialTheme.typography.bodySmall,
                     color = colorEstado
                 )

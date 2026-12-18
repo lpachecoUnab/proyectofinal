@@ -15,6 +15,8 @@ retrofit = "2.11.0"
 kotlinxSerializationJson = "1.7.3"
 # OkHttp: el cliente HTTP que Retrofit usa por dentro. Misma versión que MarsPhotosApp.
 okhttp = "4.12.0"
+# Mapa: osmdroid muestra mapas de OpenStreetMap sin clave de API.
+osmdroid = "6.1.20"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -44,6 +46,8 @@ retrofit-converter-kotlinx-serialization = { group = "com.squareup.retrofit2", n
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 # Librería que lee el JSON y lo convierte en objetos @Serializable.
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+# osmdroid: mapa de OpenStreetMap (vista clásica de Android que se inserta en Compose con AndroidView).
+osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

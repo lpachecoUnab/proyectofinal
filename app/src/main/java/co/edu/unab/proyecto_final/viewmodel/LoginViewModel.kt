@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.edu.unab.proyecto_final.red.ApiCliente
 import co.edu.unab.proyecto_final.red.ApiRespuesta
+import co.edu.unab.proyecto_final.red.Sesion
 import co.edu.unab.proyecto_final.red.TokenData
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
@@ -70,6 +71,9 @@ class LoginViewModel : ViewModel() {
                 if (respuesta.isSuccessful && datos != null) {
                     // 200: la API aceptó las credenciales. Guardamos los tokens y avisamos a la UI.
                     token = datos
+                    // También se guarda en Sesion para que CursosViewModel pueda
+                    // enviarlo como "Authorization: Bearer ..." a la API.
+                    Sesion.guardar(datos)
                     uiState.copy(cargando = false, ingresoExitoso = true)
                 } else {
                     // 401, 422, 429...: mostramos el mensaje que manda la API.

@@ -17,8 +17,11 @@ class NavegacionViewModel : ViewModel() {
         uiState = uiState.copy(pantallaActual = pantalla)
     }
 
-    // Evento: volver atrás desde Asistencia a la lista de cursos.
+    // Evento: volver atrás. Desde Asistencia o desde Mis asistencias se vuelve a Mis cursos,
+    // que es la pantalla principal del docente.
     fun volver() {
-        if (uiState.pantallaActual == Pantalla.ASISTENCIA) irA(Pantalla.CURSOS)
+        if (uiState.pantallaActual == Pantalla.ASISTENCIA || uiState.pantallaActual == Pantalla.HISTORIAL) {
+            irA(Pantalla.CURSOS)
+        }
     }
 }

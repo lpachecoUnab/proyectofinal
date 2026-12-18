@@ -61,6 +61,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     // OkHttp declarado aparte para que el compilador vea MediaType (lo usa ApiCliente).
     implementation(libs.okhttp)
+    // Mapa de OpenStreetMap (sin clave de API) para mostrar la ubicación al marcar asistencia.
+    implementation(libs.osmdroid.android)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

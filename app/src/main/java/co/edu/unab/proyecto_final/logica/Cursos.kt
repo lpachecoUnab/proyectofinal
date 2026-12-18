@@ -1,8 +1,10 @@
 package co.edu.unab.proyecto_final.logica
 
-// Modelo de un curso del profesor.
-// Es una data class con 'val': cada curso es un dato fijo que la UI solo muestra.
-// Las horas se guardan como texto ("08:00") para mantenerlo simple.
+import co.edu.unab.proyecto_final.red.ClaseDocente
+
+// Modelo de un curso del profesor, tal como lo MUESTRA la app.
+// Es distinto de ClaseDocente (red/), que es como lo ENVÍA la API:
+// así, si la API cambia un nombre de campo, solo se ajusta la conversión de abajo.
 data class Curso(
     val asignatura: String,
     val dia: String,
@@ -10,15 +12,34 @@ data class Curso(
     val horaFin: String
 )
 
-// Función pura que devuelve 5 cursos de ejemplo.
-// No usa Android ni Compose: siempre devuelve la misma lista, por eso es fácil de probar.
-// Más adelante se puede reemplazar por datos reales (por ejemplo, de una base de datos).
-fun cursosDeEjemplo(): List<Curso> {
-    return listOf(
-        Curso(asignatura = "Cálculo Diferencial", dia = "Lunes", horaInicio = "08:00", horaFin = "10:00"),
-        Curso(asignatura = "Programación Móvil", dia = "Martes", horaInicio = "10:00", horaFin = "12:00"),
-        Curso(asignatura = "Bases de Datos", dia = "Miércoles", horaInicio = "14:00", horaFin = "16:00"),
-        Curso(asignatura = "Estructuras de Datos", dia = "Jueves", horaInicio = "07:00", horaFin = "09:00"),
-        Curso(asignatura = "Ingeniería de Software", dia = "Viernes", horaInicio = "16:00", horaFin = "18:00")
+// Función pura: convierte una clase de la API en un Curso para la pantalla.
+fun cursoDesdeApi(clase: ClaseDocente): Curso {
+    return Curso(
+        asignatura = clase.name,
+        dia = diaLegible(clase.dayName),
+        horaInicio = horaCorta(clase.timeIni),
+        horaFin = horaCorta(clase.timeEnd)
     )
+}
+
+// Función pura: quita los segundos de una hora. "09:00:00" -> "09:00".
+// Si la hora ya viene corta ("09:00"), la deja igual.
+fun horaCorta(hora: String): String {
+    return hora.take(5)
+}
+
+// Función pura: pasa el día de la API ("SABADO") a como se muestra ("Sábado").
+// La API lo envía en mayúsculas y sin tildes, por eso se usa una tabla.
+// Si llega un valor desconocido, solo deja la primera letra en mayúscula.
+fun diaLegible(diaApi: String): String {
+    return when (diaApi.trim().uppercase()) {
+        "LUNES" -> "Lunes"
+        "MARTES" -> "Martes"
+        "MIERCOLES", "MIÉRCOLES" -> "Miércoles"
+        "JUEVES" -> "Jueves"
+        "VIERNES" -> "Viernes"
+        "SABADO", "SÁBADO" -> "Sábado"
+        "DOMINGO" -> "Domingo"
+        else -> diaApi.lowercase().replaceFirstChar { it.uppercase() }
+    }
 }
